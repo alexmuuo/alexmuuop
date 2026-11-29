@@ -24,8 +24,9 @@ jobs:
       - name: Check serverless API syntax
         run: |
           node --check api/health.js
+          node --check api/rep-login.js
+          node --check api/rep-manage.js
           node --check api/squads.js
-          node --check api/register.js
           node --check server/db.js
       - name: Build production frontend
         run: npm run build

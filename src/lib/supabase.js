@@ -1,11 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-
-const url = import.meta.env.VITE_SUPABASE_URL;
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-export const hasSupabaseConfig = Boolean(url && anonKey);
-export const supabase = hasSupabaseConfig
-  ? createClient(url, anonKey, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-    })
-  : null;
+// PHASAKU now communicates with its private PostgreSQL database through
+// same-origin Vercel API routes. Database credentials never enter the browser.
+export const API_BASE = "/api";

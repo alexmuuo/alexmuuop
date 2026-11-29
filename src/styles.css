@@ -67,3 +67,19 @@ nav button.active{background:linear-gradient(145deg,#dfc07824,#dfc0780b);box-sha
 .rep-player button,.rep-close{background:transparent;border:1px solid #dfc07855;color:#dfc078;padding:7px;font-size:8px;font-weight:800}
 .rep-edit{padding:12px;background:#ffffff08;margin-top:12px}
 .rep-close{width:100%;margin-top:14px;padding:12px}
+
+/* Public-only squad view and compact representative workspace */
+.marker.open{cursor:default;pointer-events:none;opacity:.55}
+.rep-username{padding:12px;margin:12px 0;background:#dfc07812;border:1px solid #dfc07835}
+.rep-username small,.rep-username b{display:block}
+.rep-username small{font-size:8px;letter-spacing:1px;color:#aaa;margin-bottom:5px}
+.rep-username b{font-size:12px;color:#f2d99b}
+.rep-session{display:flex;align-items:center;justify-content:space-between;padding:10px;margin-bottom:12px;background:#dfc07812;border:1px solid #dfc07830}
+.rep-session span{font-size:10px;color:#f2d99b;font-weight:800}
+.rep-session button,.rep-cancel{background:transparent;border:1px solid #dfc07855;color:#dfc078;padding:7px;font-size:8px;font-weight:800}
+.rep-player-list{max-height:34vh}
+.rep-edit h3{font:800 17px "Barlow Condensed";letter-spacing:1px;color:#dfc078;margin:2px 0 12px}
+.rep-empty{font-size:10px;color:#aaa;padding:10px 0}
+.rep-edit .rep-cancel{width:100%;margin-top:8px;padding:10px}
+.rep-panel .rep-player button:disabled{opacity:.4;cursor:wait}
+@media(max-width:650px){.rep-panel{padding:26px 20px}.rep-player-list{max-height:30vh}}

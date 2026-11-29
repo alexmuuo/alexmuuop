@@ -1,0 +1,17 @@
+import pg from "pg";
+const { Pool } = pg;
+let pool;
+export function getPool() {
+  if (!process.env.DATABASE_URL) { const e = new Error("Database unavailable"); e.statusCode = 503; throw e; }
+  if (!pool) pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 10000, connectionTimeoutMillis: 10000, statement_timeout: 10000 });
+  return pool;
+}
+export function sendJson(res, status, payload) {
+  res.status(status);
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  return res.json(payload);
+}
+export const validYear = value => ["Year 1","Year 2","Year 3","Year 4"].includes(value);

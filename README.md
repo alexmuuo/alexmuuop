@@ -1,41 +1,58 @@
 # PHASAKU Squad Registration
 
-A mobile-first squad registration app for the PHASAKU football tournament on **Saturday, 5 December 2026**.
+A premium, mobile-first squad registration experience for the PHASAKU football tournament on **Saturday, 5 December 2026**.
 
-## Included
+## Product
 
-- Separate public squads for Year 1, Year 2, Year 3 and Year 4.
-- Interactive 4-3-3 pitch: tap an open shirt to register as a starter.
-- A seven-player substitutes bench for each year.
-- Live squad updates through Supabase Realtime.
-- Black and warm-gold visual theme with a realistic green football pitch.
-- No admin dashboard.
-- Student registration numbers are used for duplicate prevention but are stored separately and never exposed in public squad data.
+- Public squad boards for Year 1 through Year 4.
+- Interactive 4-3-3 football pitch with eleven individually claimable starting positions per year.
+- Seven-player substitutes bench per year.
+- Public squad names and positions; student registration numbers remain private.
+- Automatic squad refresh every 12 seconds.
+- Responsive black, deep-green and warm-gold visual identity.
+- No admin dashboard and no project-progress messaging in the public interface.
 
-## Run locally
+## Stack
+
+- React 19 and Vite.
+- Vercel serverless API routes.
+- Neon hosted PostgreSQL.
+- Node.js `pg` driver; database credentials remain server-side.
+
+## Local development
 
 1. Install Node.js 20.19+ or 22.12+.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env`.
-4. Add your Supabase project URL and anon key to `.env`.
-5. Run the SQL in `supabase/migrations/202611290001_phasaku_squads.sql` in the Supabase SQL Editor.
-6. Run `npm run dev`.
+3. Add `DATABASE_URL` to a local `.env` file.
+4. Run `database/schema.sql` once in the Neon SQL Editor.
+5. Run `npm run dev` for the frontend. For local API testing, use `npx vercel dev`.
 
-## Deploy
+## Production deployment
 
-Deploy as a Vite project (Vercel works). Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the deployment environment.
+1. Create a Neon PostgreSQL project.
+2. Run the complete `database/schema.sql` file in the Neon SQL Editor.
+3. Copy the pooled connection string from Neon.
+4. Connect this repository to Vercel and select the `main` branch.
+5. Add `DATABASE_URL` in Vercel Project Settings → Environment Variables for Production and Preview. Use Neon's pooled connection string.
+6. Redeploy after adding the environment variable.
 
-## Squad rules
+Never add `DATABASE_URL` to a `VITE_*` variable, commit it to Git, or expose it in browser code.
 
-Each academic year has eleven unique starting slots and up to seven substitutes. A student registration number can only be used once across the entire tournament. The database enforces these limits atomically.
+## Registration rules
 
-The public `squad_players` table contains only display-safe squad details. Student registration numbers are stored separately in `squad_player_private`, which has no public read access. All registrations go through the `register_squad_player` database function. The database validates the year, starting position, substitute position, bench capacity and globally unique registration number atomically.
+- One starting player per position per year.
+- Maximum seven substitutes per year.
+- Each student registration number can be used only once across the entire tournament.
+- All inputs are validated server-side.
+- Registrations use a database transaction and per-year advisory lock to protect position and bench limits under concurrent submissions.
+- A unique database index prevents duplicate registration numbers even when requests arrive simultaneously.
+- Public squad reads select only display-safe columns. Private registration numbers are never returned by the API.
 
-## Deployment checklist
+## API
 
-1. Create a Supabase project for this tournament.
-2. In Supabase **SQL Editor**, run the migration file above once.
-3. In Vercel, import this repository and keep the project root at `./`. Vercel should detect Vite automatically.
-4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under Vercel **Settings → Environment Variables** for Production (and Preview if needed).
-5. Deploy, then test one registration in each year, a duplicate registration number, an already-filled position and an eighth substitute.
-6. Confirm the public squad board updates in a second browser/device. Never put the Supabase service-role key in this frontend project.
+- `GET /api/squads?year=Year%201` — public display-safe squad data for one year.
+- `POST /api/register` — validated registration; JSON fields: `academicYear`, `playerName`, `registrationNumber`, `positionLabel`, `positionSlot`, `isSubstitute`.
+
+## Build
+
+`npm run build`

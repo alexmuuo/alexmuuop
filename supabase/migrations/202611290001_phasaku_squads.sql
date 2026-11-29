@@ -17,8 +17,8 @@ create table if not exists public.squad_player_private (
   registration_number text not null
 );
 
-create unique index if not exists squad_player_private_year_reg_unique
-  on public.squad_player_private (academic_year, lower(registration_number));
+create unique index if not exists squad_player_private_registration_unique
+  on public.squad_player_private (lower(registration_number));
 create unique index if not exists squad_players_starting_slot_unique
   on public.squad_players (academic_year, position_slot)
   where is_substitute = false;
@@ -46,7 +46,7 @@ create or replace function public.register_squad_player(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 declare
   v_count integer;
@@ -74,12 +74,15 @@ begin
 
   if exists (
     select 1 from public.squad_player_private
-    where academic_year = v_year and lower(registration_number) = lower(v_reg)
+    where lower(registration_number) = lower(v_reg)
   ) then
     raise exception 'That registration number is already registered for this year.';
   end if;
 
   if coalesce(p_is_substitute, false) then
+    if v_position not in ('Goalkeeper', 'Defender', 'Midfielder', 'Forward') then
+      raise exception 'Choose a valid substitute position.';
+    end if;
     select count(*) into v_count from public.squad_players
     where academic_year = v_year and is_substitute = true;
     if v_count >= 7 then
@@ -89,6 +92,21 @@ begin
   else
     if v_slot not in ('GK','LB','LCB','RCB','RB','CDM','LCM','RCM','LW','ST','RW') then
       raise exception 'That starting position is not valid.';
+    end if;
+    if not (
+      (v_slot = 'GK' and v_position = 'Goalkeeper') or
+      (v_slot = 'LB' and v_position = 'Left back') or
+      (v_slot = 'LCB' and v_position = 'Left centre back') or
+      (v_slot = 'RCB' and v_position = 'Right centre back') or
+      (v_slot = 'RB' and v_position = 'Right back') or
+      (v_slot = 'CDM' and v_position = 'Defensive midfield') or
+      (v_slot = 'LCM' and v_position = 'Left central midfield') or
+      (v_slot = 'RCM' and v_position = 'Right central midfield') or
+      (v_slot = 'LW' and v_position = 'Left wing') or
+      (v_slot = 'ST' and v_position = 'Striker') or
+      (v_slot = 'RW' and v_position = 'Right wing')
+    ) then
+      raise exception 'The selected position does not match that shirt.';
     end if;
     if exists (
       select 1 from public.squad_players

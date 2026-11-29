@@ -56,3 +56,13 @@ Never add `DATABASE_URL` to a `VITE_*` variable, commit it to Git, or expose it 
 ## Build
 
 `npm run build`
+
+
+## M-Pesa and year representatives
+- Registration fee: **KSh 100 per player** via Daraja Lipa Na M-Pesa Online (STK Push).
+- Positions are only added after a successful Safaricom callback; pending STK requests hold a position for up to 10 minutes.
+- Run the updated additive `database/schema.sql` in Neon before deployment.
+- Configure all Daraja and per-year representative credentials from `.env.example` in Vercel. Do not commit secrets.
+- Use Daraja sandbox first. Production requires approved production credentials and a public HTTPS callback URL.
+- Year representatives sign in through the YEAR REP link. Each account is restricted to its own year; edits/removals are audited. Credentials are configured with `REP_YEARn_USERNAME`, `REP_YEARn_PASSWORD`, and a strong `REP_AUTH_SECRET`.
+- Payment activation requires the database migration and valid Daraja credentials; the repository does not contain live payment credentials.

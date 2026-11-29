@@ -36,3 +36,25 @@ create index if not exists squad_players_year_created_idx on public.squad_player
 -- Only the server-side Vercel API connects with DATABASE_URL.
 revoke all on public.squad_players from public;
 revoke all on public.squad_player_private from public;
+
+-- PHASAKU payments and representative audit (safe to re-run).
+create table if not exists public.squad_payment_attempts (
+ id uuid primary key default gen_random_uuid(),
+ academic_year text not null check (academic_year in ('Year 1','Year 2','Year 3','Year 4')),
+ player_name text not null, registration_number text not null, phone_number text not null,
+ position_label text not null, position_slot text not null, is_substitute boolean not null default false,
+ amount integer not null default 100 check(amount=100), merchant_request_id text, checkout_request_id text unique,
+ mpesa_receipt text unique, status text not null default 'pending' check(status in ('pending','paid','failed','expired')),
+ result_description text, created_at timestamptz not null default now(),
+ expires_at timestamptz not null default now()+interval '10 minutes', paid_at timestamptz,
+ player_id uuid references public.squad_players(id) on delete set null
+);
+create index if not exists squad_payment_attempts_status_expiry_idx on public.squad_payment_attempts(status,expires_at);
+create unique index if not exists squad_payment_pending_start_slot_unique on public.squad_payment_attempts(academic_year,position_slot) where status='pending' and is_substitute=false;
+create unique index if not exists squad_payment_paid_reg_unique on public.squad_payment_attempts(registration_number) where status='paid';
+create table if not exists public.squad_rep_audit (
+ id bigserial primary key, academic_year text not null, action text not null, player_id uuid,
+ changed_by text not null, details jsonb not null default '{}'::jsonb, created_at timestamptz not null default now()
+);
+revoke all on public.squad_payment_attempts from public;
+revoke all on public.squad_rep_audit from public;

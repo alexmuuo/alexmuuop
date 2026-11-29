@@ -27,6 +27,15 @@ Deploy as a Vite project (Vercel works). Set `VITE_SUPABASE_URL` and `VITE_SUPAB
 
 ## Squad rules
 
-Each academic year has eleven unique starting slots and up to seven substitutes. A registration number can only be used once within its academic year. The database enforces these limits atomically.
+Each academic year has eleven unique starting slots and up to seven substitutes. A student registration number can only be used once across the entire tournament. The database enforces these limits atomically.
 
-The public `squad_players` table contains only display-safe squad details. Student registration numbers are stored in `squad_player_private`, which has no public read access. All registrations go through the `register_squad_player` database function.
+The public `squad_players` table contains only display-safe squad details. Student registration numbers are stored separately in `squad_player_private`, which has no public read access. All registrations go through the `register_squad_player` database function. The database validates the year, starting position, substitute position, bench capacity and globally unique registration number atomically.
+
+## Deployment checklist
+
+1. Create a Supabase project for this tournament.
+2. In Supabase **SQL Editor**, run the migration file above once.
+3. In Vercel, import this repository and keep the project root at `./`. Vercel should detect Vite automatically.
+4. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under Vercel **Settings → Environment Variables** for Production (and Preview if needed).
+5. Deploy, then test one registration in each year, a duplicate registration number, an already-filled position and an eighth substitute.
+6. Confirm the public squad board updates in a second browser/device. Never put the Supabase service-role key in this frontend project.

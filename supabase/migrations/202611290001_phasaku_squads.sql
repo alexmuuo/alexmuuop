@@ -1,38 +1,39 @@
--- PHASAKU squad registration
--- Public squad data deliberately excludes student registration numbers.
+-- PHASAKU squad registration schema.
+-- Student registration numbers live in a private table and are never publicly readable.
 
 create table if not exists public.squad_players (
   id uuid primary key default gen_random_uuid(),
-  academic_year text not null check (academic_year in ('Year 1', 'Year 2', 'Year 3', 'Year 4')),
+  academic_year text not null check (academic_year in ('Year 1','Year 2','Year 3','Year 4')),
   player_name text not null check (char_length(trim(player_name)) between 2 and 80),
-  registration_number text not null check (char_length(trim(registration_number)) between 3 and 40),
   position_label text not null,
   position_slot text not null,
   is_substitute boolean not null default false,
   created_at timestamptz not null default now()
 );
 
-create unique index if not exists squad_players_year_registration_unique
-  on public.squad_players (academic_year, lower(registration_number));
+create table if not exists public.squad_player_private (
+  player_id uuid primary key references public.squad_players(id) on delete cascade,
+  academic_year text not null check (academic_year in ('Year 1','Year 2','Year 3','Year 4')),
+  registration_number text not null
+);
 
+create unique index if not exists squad_player_private_year_reg_unique
+  on public.squad_player_private (academic_year, lower(registration_number));
 create unique index if not exists squad_players_starting_slot_unique
   on public.squad_players (academic_year, position_slot)
   where is_substitute = false;
-
 create index if not exists squad_players_year_created_idx
   on public.squad_players (academic_year, is_substitute, created_at);
 
 alter table public.squad_players enable row level security;
+alter table public.squad_player_private enable row level security;
 
--- No direct table access: the public view and registration RPC are the only interfaces.
-revoke all on public.squad_players from anon, authenticated;
+drop policy if exists "Public can view squad players" on public.squad_players;
+create policy "Public can view squad players"
+  on public.squad_players for select to anon, authenticated using (true);
 
-create or replace view public.public_squad_players as
-  select id, academic_year, player_name, position_label, position_slot,
-         is_substitute, created_at
-  from public.squad_players;
-
-grant select on public.public_squad_players to anon, authenticated;
+grant select on public.squad_players to anon, authenticated;
+revoke all on public.squad_player_private from anon, authenticated;
 
 create or replace function public.register_squad_player(
   p_academic_year text,
@@ -52,7 +53,7 @@ declare
   v_id uuid;
   v_year text := trim(coalesce(p_academic_year, ''));
   v_name text := trim(coalesce(p_player_name, ''));
-  v_reg text := upper(regexp_replace(trim(coalesce(p_registration_number, '')), '\\s+', '', 'g'));
+  v_reg text := upper(regexp_replace(trim(coalesce(p_registration_number, '')), E'\\s+', '', 'g'));
   v_position text := trim(coalesce(p_position_label, ''));
   v_slot text := trim(coalesce(p_position_slot, ''));
 begin
@@ -72,15 +73,14 @@ begin
   perform pg_advisory_xact_lock(hashtext(v_year));
 
   if exists (
-    select 1 from public.squad_players
+    select 1 from public.squad_player_private
     where academic_year = v_year and lower(registration_number) = lower(v_reg)
   ) then
     raise exception 'That registration number is already registered for this year.';
   end if;
 
   if coalesce(p_is_substitute, false) then
-    select count(*) into v_count
-    from public.squad_players
+    select count(*) into v_count from public.squad_players
     where academic_year = v_year and is_substitute = true;
     if v_count >= 7 then
       raise exception 'The substitutes bench is full (7 players).';
@@ -99,12 +99,13 @@ begin
   end if;
 
   insert into public.squad_players (
-    academic_year, player_name, registration_number,
-    position_label, position_slot, is_substitute
+    academic_year, player_name, position_label, position_slot, is_substitute
   ) values (
-    v_year, v_name, v_reg, v_position, v_slot, coalesce(p_is_substitute, false)
-  )
-  returning id into v_id;
+    v_year, v_name, v_position, v_slot, coalesce(p_is_substitute, false)
+  ) returning id into v_id;
+
+  insert into public.squad_player_private (player_id, academic_year, registration_number)
+  values (v_id, v_year, v_reg);
 
   return jsonb_build_object('id', v_id, 'message', 'You are in the squad.');
 end;
@@ -112,3 +113,16 @@ $$;
 
 revoke all on function public.register_squad_player(text,text,text,text,text,boolean) from public;
 grant execute on function public.register_squad_player(text,text,text,text,text,boolean) to anon, authenticated;
+
+-- Enable live squad updates. Safe because squad_players contains no student IDs.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'squad_players'
+  ) then
+    alter publication supabase_realtime add table public.squad_players;
+  end if;
+end $$;

@@ -55,17 +55,3 @@ nav button.active{background:linear-gradient(145deg,#dfc07824,#dfc0780b);box-sha
 
 
 .player-detail{position:relative;width:min(100%,380px);padding:34px;background:radial-gradient(ellipse at 100% 0%,#dfc07818,transparent 45%),#151710;border:1px solid #dfc07888;box-shadow:0 30px 110px #000d}.player-detail h2{font:900 42px/1.05 "Barlow Condensed";margin:18px 0 5px;color:#f5f1e7}.player-detail p{font-size:13px;color:#f2d99b;margin:0 0 20px}.player-detail-slot{display:inline-block;padding:7px 10px;margin-bottom:22px;border:1px solid #dfc07855;background:#dfc07812;color:#dfc078;font-size:8px;font-weight:900;letter-spacing:1.5px}
-
-
-/* Subtle PHASAKU festive greeting */
-header{position:relative}
-.christmas-ribbon{position:absolute;z-index:6;top:91px;right:5.5%;display:flex;align-items:center;gap:10px;width:min(290px,calc(100% - 32px));padding:11px 12px;background:linear-gradient(115deg,#18251b 0%,#111711 72%,#241b13 100%);border:1px solid #c5a45a88;border-radius:2px;box-shadow:0 10px 30px #0008,inset 3px 0 0 #a84b3d}
-.christmas-sparkle{flex:0 0 27px;width:27px;height:27px;display:grid;place-items:center;border:1px solid #d9bd7770;border-radius:50%;color:#e4c77e;font-size:16px}
-.christmas-ribbon>div{min-width:0;display:flex;flex-direction:column;gap:2px}
-.christmas-ribbon b{font-size:7px;letter-spacing:1.5px;color:#d9bd77}
-.christmas-ribbon strong{font:800 19px/1.05 "Barlow Condensed";letter-spacing:.2px;color:#f5edda}
-.christmas-ribbon small{font-size:8px;color:#b9b6a7}
-.christmas-ribbon small span{color:#d8b86c}
-.christmas-ribbon>button{align-self:flex-start;margin-left:auto;padding:0 2px;background:none;border:0;color:#aaa48f;font-size:17px;line-height:1}
-.christmas-ribbon>button:hover{color:#f5edda}
-@media(max-width:650px){.christmas-ribbon{position:relative;top:auto;right:auto;margin:10px 0 -1px auto;width:min(270px,100%);padding:9px 10px}.christmas-ribbon strong{font-size:18px}}

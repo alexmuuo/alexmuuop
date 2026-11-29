@@ -17,6 +17,7 @@ create table if not exists public.squad_player_private (
   registration_number text not null
 );
 
+drop index if exists public.squad_player_private_year_reg_unique;
 create unique index if not exists squad_player_private_registration_unique
   on public.squad_player_private (lower(registration_number));
 create unique index if not exists squad_players_starting_slot_unique

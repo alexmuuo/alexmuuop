@@ -52,3 +52,6 @@ nav button.active{background:linear-gradient(145deg,#dfc07824,#dfc0780b);box-sha
 .toast{background:linear-gradient(110deg,#c29b4f,#f0d99e);box-shadow:0 12px 35px #0009;border-radius:2px}
 @media(max-width:650px){.hero{min-height:310px}.pitch{aspect-ratio:1.2}.site-footer{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+.player-detail{position:relative;width:min(100%,380px);padding:34px;background:radial-gradient(ellipse at 100% 0%,#dfc07818,transparent 45%),#151710;border:1px solid #dfc07888;box-shadow:0 30px 110px #000d}.player-detail h2{font:900 42px/1.05 "Barlow Condensed";margin:18px 0 5px;color:#f5f1e7}.player-detail p{font-size:13px;color:#f2d99b;margin:0 0 20px}.player-detail-slot{display:inline-block;padding:7px 10px;margin-bottom:22px;border:1px solid #dfc07855;background:#dfc07812;color:#dfc078;font-size:8px;font-weight:900;letter-spacing:1.5px}

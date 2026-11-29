@@ -14,7 +14,7 @@ export default async function handler(req,res){
  let client;try{client=await getPool().connect();}catch{return sendJson(res,503,{error:"Registration is temporarily unavailable."});}
  let attempt;
  try{
-  await client.query("BEGIN");
+  await client.query("BEGIN");\n  await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[year]);
   await client.query("UPDATE public.squad_payment_attempts SET status='expired',result_description='Payment request expired' WHERE status='pending' AND expires_at<now()");
   const duplicate=await client.query("SELECT 1 FROM public.squad_player_private WHERE registration_number=$1 UNION ALL SELECT 1 FROM public.squad_payment_attempts WHERE registration_number=$1 AND status='paid' LIMIT 1",[reg]);
   if(duplicate.rowCount){await client.query("ROLLBACK");return sendJson(res,409,{error:"That student registration number has already been used."});}

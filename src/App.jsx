@@ -38,7 +38,7 @@ function Pitch({players,onChoose}){
 
 export default function App(){
  const [year,setYear]=useState("Year 1");const [players,setPlayers]=useState([]);const [loading,setLoading]=useState(true);const [modal,setModal]=useState(null);const [busy,setBusy]=useState(false);const [error,setError]=useState("");const [notice,setNotice]=useState("");const [dbError,setDbError]=useState("");
- const load=useCallback(async()=>{if(!supabase){setLoading(false);return;}const {data,error}=await supabase.from("public_squad_players").select("*").order("created_at",{ascending:true});if(error)setDbError(error.message);else{setPlayers(data||[]);setDbError("");}setLoading(false);},[]);
+ const load=useCallback(async()=>{if(!supabase){setLoading(false);return;}const {data,error}=await supabase.from("squad_players").select("*").order("created_at",{ascending:true});if(error)setDbError(error.message);else{setPlayers(data||[]);setDbError("");}setLoading(false);},[]);
  useEffect(()=>{load();},[load]);
  useEffect(()=>{if(!supabase)return;const channel=supabase.channel("phasaku-squad-live").on("postgres_changes",{event:"*",schema:"public",table:"squad_players"},load).subscribe();return()=>{supabase.removeChannel(channel);};},[load]);
  const list=players.filter(p=>p.academic_year===year);const starters=list.filter(p=>!p.is_substitute);const subs=list.filter(p=>p.is_substitute);

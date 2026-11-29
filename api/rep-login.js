@@ -6,7 +6,8 @@ function sign(payload){const body=b64(JSON.stringify(payload));return body+"."+c
 function safeEqual(a,b){const left=Buffer.from(String(a)),right=Buffer.from(String(b));return left.length===right.length&&crypto.timingSafeEqual(left,right);}
 export default async function handler(req,res){
  if(req.method!=="POST"){res.setHeader("Allow","POST");return sendJson(res,405,{error:"Method not allowed."});}
- if(!process.env.REP_AUTH_SECRET)return sendJson(res,503,{error:"Representative access is not configured."});
+ const missingConfig=["REP_AUTH_SECRET","REP_YEAR1_PASSWORD","REP_YEAR2_PASSWORD","REP_YEAR3_PASSWORD","REP_YEAR4_PASSWORD"].filter(key=>!process.env[key]||!String(process.env[key]).trim());
+ if(missingConfig.length)return sendJson(res,503,{error:"Representative access is not fully configured in this deployment.",missing:missingConfig});
  const year=String(req.body?.academicYear||""),username=String(req.body?.username||""),password=String(req.body?.password||"");
  if(!validYear(year))return sendJson(res,400,{error:"Choose a valid year."});
  const n=year.slice(-1),expectedUser=USERNAMES[year],expectedPass=process.env["REP_YEAR"+n+"_PASSWORD"]||"";

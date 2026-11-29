@@ -9,7 +9,7 @@ export default async function handler(req,res){
   const amount=Number(meta.Amount),receipt=String(meta.MpesaReceiptNumber||""),phone=String(meta.PhoneNumber||"");
   if(amount!==100||!receipt||!phone)return sendJson(res,200,{ResultCode:0,ResultDesc:"Accepted for review"});
   const client=await getPool().connect();try{
-   await client.query("BEGIN");await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[checkout]);const found=await client.query("SELECT * FROM public.squad_payment_attempts WHERE checkout_request_id=$1 FOR UPDATE",[checkout]);
+   await client.query("BEGIN");const found=await client.query("SELECT * FROM public.squad_payment_attempts WHERE checkout_request_id=$1 FOR UPDATE",[checkout]);if(found.rowCount)await client.query("SELECT pg_advisory_xact_lock(hashtext($1))",[found.rows[0].academic_year]);
    if(!found.rowCount||found.rows[0].status==="paid"){await client.query("COMMIT");return sendJson(res,200,{ResultCode:0,ResultDesc:"Accepted"});}
    const a=found.rows[0];if(a.amount!==amount||a.phone_number!==phone||a.expires_at<new Date()){await client.query("UPDATE public.squad_payment_attempts SET status='failed',result_description='Payment details did not match reservation' WHERE id=$1",[a.id]);await client.query("COMMIT");return sendJson(res,200,{ResultCode:0,ResultDesc:"Accepted"});}
    const dupe=await client.query("SELECT 1 FROM public.squad_payment_attempts WHERE mpesa_receipt=$1 AND id<>$2",[receipt,a.id]);if(dupe.rowCount){await client.query("ROLLBACK");return sendJson(res,200,{ResultCode:0,ResultDesc:"Duplicate receipt"});}

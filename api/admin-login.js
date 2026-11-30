@@ -1,12 +1,5 @@
-import crypto from "node:crypto";
-import { sendJson } from "../server/db.js";
-import { adminCredentials, createAdminToken, requireAdminConfiguration } from "../server/admin-auth.js";
-
-function safeEqual(a, b) {
-  const left = Buffer.from(String(a));
-  const right = Buffer.from(String(b));
-  return left.length === right.length && crypto.timingSafeEqual(left, right);
-}
+import { getPool, sendJson } from "../server/db.js";
+import { createAdminToken, requireAdminConfiguration } from "../server/admin-auth.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -14,15 +7,29 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Method not allowed." });
   }
   if (!requireAdminConfiguration(res)) return;
-  const { username: expectedUsername, password: expectedPassword, signingSecret } = adminCredentials();
-  const username = String(req.body?.username || "");
+  const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
-  if (!safeEqual(username, expectedUsername) || !safeEqual(password, expectedPassword)) {
-    return sendJson(res, 401, { error: "Incorrect tournament admin username or password." });
+  if (!username || !password || username.length > 80 || password.length > 200) {
+    return sendJson(res, 400, { error: "Enter your tournament admin username and password." });
   }
-  return sendJson(res, 200, {
-    token: createAdminToken(username, signingSecret),
-    username,
-    expiresIn: 28800,
-  });
+  try {
+    const result = await getPool().query(
+      `SELECT username FROM public.tournament_admins
+       WHERE username = $1 AND is_active = true
+         AND password_hash = crypt($2, password_hash)
+       LIMIT 1`,
+      [username, password]
+    );
+    if (!result.rowCount) {
+      return sendJson(res, 401, { error: "Incorrect tournament admin username or password." });
+    }
+    return sendJson(res, 200, {
+      token: createAdminToken(result.rows[0].username, process.env.REP_AUTH_SECRET),
+      username: result.rows[0].username,
+      expiresIn: 28800,
+    });
+  } catch (error) {
+    console.error("PHASAKU admin login failed:", error);
+    return sendJson(res, error.statusCode || 500, { error: "Tournament admin sign-in could not be completed. Please try again." });
+  }
 }

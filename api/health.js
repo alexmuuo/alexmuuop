@@ -1,4 +1,4 @@
-import { getPool, sendJson } from "../server/db.js";
+import { getPool, sendJson, getRepSigningKey } from "../server/db.js";
 
 const YEARS = ["Year 1", "Year 2", "Year 3", "Year 4"];
 
@@ -8,10 +8,12 @@ export default async function handler(req, res) {
     return sendJson(res, 405, { error: "Method not allowed." });
   }
 
-  const configuredYears = YEARS.filter((year) => {
-    const key = "REP_YEAR" + year.slice(-1) + "_PASSWORD";
-    return Boolean(process.env[key] && String(process.env[key]).trim());
-  });
+  // Use the same shared lookup as rep-login so health and login cannot
+  // disagree about whether a representative password is configured.
+  const configuredYears = YEARS.filter((year) =>
+    getRepSigningKey(year).trim().length > 0
+  );
+
   const representativeAccess = {
     configuredYears,
     missingYears: YEARS.filter((year) => !configuredYears.includes(year)),

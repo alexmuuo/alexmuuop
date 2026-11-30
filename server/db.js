@@ -15,3 +15,8 @@ export function sendJson(res, status, payload) {
   return res.json(payload);
 }
 export const validYear = value => ["Year 1","Year 2","Year 3","Year 4"].includes(value);
+export function getRepSigningKey(year) {
+  if (!validYear(year)) return "";
+  const key = "REP_YEAR" + year.slice(-1) + "_PASSWORD";
+  return String(process.env[key] || "");
+}

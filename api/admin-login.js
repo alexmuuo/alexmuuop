@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { getPool, sendJson } from "../server/db.js";
-import { createAdminToken, requireAdminConfiguration } from "../server/admin-auth.js";
+import { createAdminToken } from "../server/admin-auth.js";
 
 function verifyPassword(password, encoded) {
   const [algorithm, iterationsText, saltText, hashText] = String(encoded || "").split("$");
@@ -20,12 +20,13 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return sendJson(res, 405, { error: "Method not allowed." });
   }
-  if (!requireAdminConfiguration(res)) return;
+
   const username = String(req.body?.username || "").trim();
   const password = String(req.body?.password || "");
   if (!username || !password || username.length > 80 || password.length > 200) {
     return sendJson(res, 400, { error: "Enter your tournament admin username and password." });
   }
+
   try {
     const result = await getPool().query(
       "SELECT username, password_hash FROM public.tournament_admins WHERE username = $1 AND is_active = true LIMIT 1",
@@ -34,9 +35,11 @@ export default async function handler(req, res) {
     if (!result.rowCount || !verifyPassword(password, result.rows[0].password_hash)) {
       return sendJson(res, 401, { error: "Incorrect tournament admin username or password." });
     }
+
+    const admin = result.rows[0];
     return sendJson(res, 200, {
-      token: createAdminToken(result.rows[0].username, process.env.REP_AUTH_SECRET),
-      username: result.rows[0].username,
+      token: createAdminToken(admin.username, admin.password_hash),
+      username: admin.username,
       expiresIn: 28800,
     });
   } catch (error) {

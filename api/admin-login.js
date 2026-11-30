@@ -36,10 +36,9 @@ export default async function handler(req, res) {
       return sendJson(res, 401, { error: "Incorrect tournament admin username or password." });
     }
 
-    const admin = result.rows[0];
     return sendJson(res, 200, {
-      token: createAdminToken(admin.username, admin.password_hash),
-      username: admin.username,
+      token: createAdminToken(result.rows[0].username),
+      username: result.rows[0].username,
       expiresIn: 28800,
     });
   } catch (error) {

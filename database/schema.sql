@@ -95,6 +95,6 @@ revoke all on public.tournament_fixtures from public;
 
 -- One-time initial tournament admin account. ON CONFLICT preserves later password changes.
 insert into public.tournament_admins (username,password_hash,is_active)
-values ('tournamentadmin','pbkdf2_sha256$310000$3KT689VnHnLGwlepRRAfhw$0vnR14jl7rjKzl3YwuATNBA2SoQEHTT81FTM70aIxdk',true)
+values ('tournamentadmin','pbkdf2_sha256$310000$8yxIP2U4txJTcdEYWKo08Q$u4rie1lBtnby9r0GVfH8eNGC7WtyTBJ7ao2X1KLxPnc',true)
 on conflict (username) do nothing;
 revoke all on public.tournament_admins from public;

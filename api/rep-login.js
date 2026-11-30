@@ -5,7 +5,7 @@ const USERNAMES = {
   "Year 1": "class rep yr1",
   "Year 2": "class rep yr2",
   "Year 3": "class rep yr3",
-  "Year 4": "class rep yr4",
+  "Year 4 & 5": "class rep yr4&5",
 };
 
 const b64 = value => Buffer.from(value).toString("base64url");
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
 
   // Only the selected year's password is required for this login.
   // A missing password for another year must not block this representative.
-  const yearNumber = year.slice(-1);
+  const yearNumber = year === "Year 4 & 5" ? "4" : year.slice(-1);
   const passwordKey = "REP_YEAR" + yearNumber + "_PASSWORD";
   const expectedPassword = getRepSigningKey(year);
 

@@ -36,12 +36,18 @@ export const validYear = (value) =>
   ["Year 1", "Year 2", "Year 3", "Year 4"].includes(value);
 
 /**
- * Resolve the selected representative password at request time.
+ * Representative credentials:
+ * Environment variables override the built-in fallback when configured.
  *
- * Do not cache environment variables at module initialization: Vercel's
- * serverless runtime may reuse bundled modules across invocations. Support
- * both the canonical names and common year-separated variants so an existing
- * Vercel environment-variable naming convention does not lock out reps.
+ * Fallback convention requested for this tournament:
+ * Year 1 -> GoldenBoot1!
+ * Year 2 -> GoldenBoot2!
+ * Year 3 -> GoldenBoot3!
+ * Year 4 -> GoldenBoot4!
+ *
+ * NOTE: this fallback is intentionally convenient, not secret. Anyone with
+ * access to this public source can discover it. Use environment variables
+ * again before treating the representative panel as a secure private system.
  */
 export function getRepSigningKey(year) {
   if (!validYear(year)) return "";
@@ -63,5 +69,5 @@ export function getRepSigningKey(year) {
     if (typeof value === "string" && value.length > 0) return value;
   }
 
-  return "";
+  return "GoldenBoot" + number + "!";
 }

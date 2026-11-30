@@ -80,7 +80,16 @@ create table if not exists public.tournament_fixtures (
 create index if not exists tournament_fixtures_kickoff_idx
  on public.tournament_fixtures(kickoff_at,created_at);
 
+create table if not exists public.tournament_admins (
+ username text primary key check (char_length(trim(username)) between 3 and 80),
+ password_hash text not null,
+ is_active boolean not null default true,
+ created_at timestamptz not null default now()
+);
+
+
 -- Only server-side Vercel API routes connect with DATABASE_URL.
 revoke all on public.squad_players from public;
 revoke all on public.squad_rep_audit from public;
 revoke all on public.tournament_fixtures from public;
+revoke all on public.tournament_admins from public;

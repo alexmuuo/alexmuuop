@@ -29,8 +29,6 @@ Set these in the Vercel project's Production environment (and Preview if needed)
 - `DATABASE_URL`: Neon pooled connection string.
 - `REP_AUTH_SECRET`: long random secret (at least 32 random bytes), used to sign representative and admin sessions.
 - `REP_YEAR1_PASSWORD`, `REP_YEAR2_PASSWORD`, `REP_YEAR3_PASSWORD`, `REP_YEAR4_PASSWORD`: representative passwords. The combined Year 4 & 5 representative uses `REP_YEAR4_PASSWORD`.
-- `TOURNAMENT_ADMIN_USERNAME`: `tournamentadmin` (optional; this is the default).
-- `TOURNAMENT_ADMIN_PASSWORD`: choose a private password. There is deliberately no public-source fallback password.
 
 Never commit real passwords, database credentials or signing secrets.
 
@@ -50,7 +48,7 @@ Representative passwords use the corresponding `REP_YEARn_PASSWORD` environment 
 ## Tournament admin
 
 - Username: `tournamentadmin` unless `TOURNAMENT_ADMIN_USERNAME` is set.
-- Password: the private `TOURNAMENT_ADMIN_PASSWORD` configured in Vercel.
+- Password: the private password hash stored in the `tournament_admins` table; no admin password is committed to GitHub.
 - The Tournament Admin button is beside Class Rep Login.
 - Admin sessions expire after eight hours.
 

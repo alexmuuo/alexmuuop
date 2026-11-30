@@ -1,54 +1,71 @@
 # PHASAKU Campus Cup
 
-A public, mobile-first tournament squad website for the PHASAKU football tournament on **Saturday, 5 December 2026**.
+A public, mobile-first PHASAKU football tournament website for Saturday, 5 December 2026.
 
-## What it does
+## Public website
 
-- Public visitors can view Year 1–Year 4 squads, player names, positions, the 4-3-3 pitch and substitutes bench without signing in.
-- Four class representative accounts can manage only their own year's squad.
-- Representatives can add, edit and remove players in their year group.
-- Each year has eleven unique starting positions and a maximum of seven substitutes.
-- Squad changes are recorded in an audit log.
-- Student registration numbers and payment information are not collected.
-- No payments, M-Pesa integration, public registration or super-admin dashboard.
-- Squad boards refresh automatically every 12 seconds.
+- Public squad boards for Year 1, Year 2, Year 3 and the combined Year 4 & 5 team.
+- Starting XI displayed on a 4-3-3 pitch and up to seven substitutes per team.
+- Public Match Centre with upcoming fixtures, live matches, completed results, kick-off times, venues and match notes.
+- Squad and fixture boards refresh automatically.
+
+## Private management
+
+- Four class representative accounts can manage only their own squad.
+- The Tournament Admin account manages all fixtures: create, edit, publish scores, change status, and delete.
+- Player and fixture changes are stored in Neon PostgreSQL.
+- No public registration or payment information is collected.
 
 ## Stack
 
 - React 19 and Vite.
 - Vercel serverless API routes.
-- Neon PostgreSQL; the database connection remains server-side.
+- Neon PostgreSQL; database credentials remain server-side.
 
-## Deploy / configure
+## Vercel environment variables
 
-1. Run `database/schema.sql` in the Neon SQL Editor (safe to re-run).
-2. Set `DATABASE_URL` in Vercel to the Neon pooled connection string.
-3. Set `REP_AUTH_SECRET` to a long random secret (at least 32 random bytes).
-4. Set the four `REP_YEARn_PASSWORD` environment variables to the supplied representative passwords.
-5. Redeploy the Vercel project after setting the environment variables.
+Set these in the Vercel project's Production environment (and Preview if needed), then redeploy:
 
-The usernames are fixed in the application:
+- `DATABASE_URL`: Neon pooled connection string.
+- `REP_AUTH_SECRET`: long random secret (at least 32 random bytes), used to sign representative and admin sessions.
+- `REP_YEAR1_PASSWORD`, `REP_YEAR2_PASSWORD`, `REP_YEAR3_PASSWORD`, `REP_YEAR4_PASSWORD`: representative passwords. The combined Year 4 & 5 representative uses `REP_YEAR4_PASSWORD`.
+- `TOURNAMENT_ADMIN_USERNAME`: `tournamentadmin` (optional; this is the default).
+- `TOURNAMENT_ADMIN_PASSWORD`: choose a private password. There is deliberately no public-source fallback password.
+
+Never commit real passwords, database credentials or signing secrets.
+
+## Database setup
+
+Run `database/schema.sql` in the Neon SQL Editor. It is safe to re-run. It migrates existing Year 4 squad and audit rows to Year 4 & 5 without deleting them, and creates the fixtures table.
+
+## Representative accounts
+
 - Year 1: `class rep yr1`
 - Year 2: `class rep yr2`
 - Year 3: `class rep yr3`
-- Year 4: `class rep yr4`
+- Year 4 & 5: `class rep yr4&5`
 
-Do not commit real passwords, database credentials or the representative signing secret.
+Representative passwords use the corresponding `REP_YEARn_PASSWORD` environment variable.
 
-## Database
+## Tournament admin
 
-The schema creates the squad and audit tables. Existing tournament squad data is preserved when the schema is re-run. Public API responses contain only display-safe player fields. The representative API verifies a signed, expiring token and scopes every read/write/delete to the academic year embedded in that token.
+- Username: `tournamentadmin` unless `TOURNAMENT_ADMIN_USERNAME` is set.
+- Password: the private `TOURNAMENT_ADMIN_PASSWORD` configured in Vercel.
+- The Tournament Admin button is beside Class Rep Login.
+- Admin sessions expire after eight hours.
 
 ## API
 
 - `GET /api/squads?year=Year%201` — public squad data.
 - `POST /api/rep-login` — representative sign-in.
-- `GET /api/rep-manage` — list the signed-in representative's squad.
-- `POST /api/rep-manage` — add a player.
-- `PATCH /api/rep-manage` — edit a player.
-- `DELETE /api/rep-manage` — remove a player.
+- `GET/POST/PATCH/DELETE /api/rep-manage` — representative-scoped squad management.
+- `POST /api/admin-login` — tournament admin sign-in.
+- `GET /api/fixtures` — public fixture list.
+- `POST/PATCH/DELETE /api/fixtures` — protected fixture management.
 
 ## Build
 
-`npm install`
-`npm run build`
+```bash
+npm install
+npm run build
+```

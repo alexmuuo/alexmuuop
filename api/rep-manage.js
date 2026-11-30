@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { getPool, sendJson, validYear } from "../server/db.js";
+import { getPool, sendJson, validYear, getRepSigningKey } from "../server/db.js";
 
 const STARTING_POSITIONS = {
   GK: "Goalkeeper",
@@ -19,10 +19,19 @@ const SUBSTITUTE_ROLES = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
 function authenticate(req) {
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   const [body, signature, extra] = token.split(".");
-  if (!body || !signature || extra || !process.env.REP_AUTH_SECRET) return null;
+  if (!body || !signature || extra) return null;
 
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+  } catch {
+    return null;
+  }
+  if (!validYear(payload.year)) return null;
+  const signingKey = getRepSigningKey(payload.year);
+  if (!signingKey.trim()) return null;
   const expected = crypto
-    .createHmac("sha256", process.env.REP_AUTH_SECRET)
+    .createHmac("sha256", signingKey)
     .update(body)
     .digest("base64url");
   const suppliedBuffer = Buffer.from(signature);
@@ -33,7 +42,6 @@ function authenticate(req) {
   ) return null;
 
   try {
-    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
     if (
       !validYear(payload.year) ||
       typeof payload.username !== "string" ||

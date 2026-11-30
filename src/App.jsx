@@ -80,7 +80,7 @@ function TournamentAdminPanel({onClose}){
    </div>
    <form className="rep-edit fixture-form" onSubmit={save}>
     <h3>{editing?"EDIT FIXTURE":"ADD FIXTURE"}</h3>
-    <div className="fixture-form-grid"><label>Home team<input value={form.homeTeam} onChange={e=>update("homeTeam",e.target.value)} maxLength={80} required/></label><label>Away team<input value={form.awayTeam} onChange={e=>update("awayTeam",e.target.value)} maxLength={80} required/></label></div>
+    <div className="fixture-form-grid"><label>Home team<select value={form.homeTeam} onChange={e=>update("homeTeam",e.target.value)} required><option value="">Choose team</option>{YEARS.map(team=><option key={team} value={team}>{team}</option>)}</select></label><label>Away team<select value={form.awayTeam} onChange={e=>update("awayTeam",e.target.value)} required><option value="">Choose team</option>{YEARS.map(team=><option key={team} value={team}>{team}</option>)}</select></label></div>
     <label>Kick-off date & time<input type="datetime-local" value={form.kickoffAt} onChange={e=>update("kickoffAt",e.target.value)} required/></label>
     <label>Venue<input value={form.venue} onChange={e=>update("venue",e.target.value)} maxLength={120} placeholder="e.g. Main field"/></label>
     <label>Match status<select value={form.status} onChange={e=>update("status",e.target.value)}>{FIXTURE_STATUSES.map(s=><option key={s} value={s}>{s.charAt(0).toUpperCase()+s.slice(1)}</option>)}</select></label>

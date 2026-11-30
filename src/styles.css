@@ -90,3 +90,61 @@ nav button.active{background:linear-gradient(145deg,#dfc07824,#dfc0780b);box-sha
 .rep-panel .password-field input{margin-top:0;padding-right:76px}
 .password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:1px solid #dfc07866;background:#dfc07812;color:#e5c978;font:800 10px "Barlow Condensed",sans-serif;letter-spacing:.08em;padding:7px 10px;cursor:pointer}
 .password-toggle:hover,.password-toggle:focus-visible{background:#dfc07828;border-color:#dfc078;outline:2px solid #dfc07855;outline-offset:2px}
+
+/* Tournament fixtures and admin */
+.access-actions{display:flex;align-items:center;gap:8px}
+.admin-access{border-color:#ffffff38;color:#eee9d8}
+.admin-access:hover{border-color:var(--gold);color:var(--gold)}
+.match-centre{padding:42px 0 55px;border-top:1px solid #dfc07828}
+.match-heading{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+.match-heading h2{font:900 42px/1 "Barlow Condensed";margin:9px 0 5px}
+.match-heading h2 span{color:var(--gold)}
+.match-heading p{font-size:11px;color:#999;margin:8px 0 0}
+.match-count{width:64px;height:64px;border:1px solid #dfc07866;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold)}
+.match-count b{font:800 23px "Barlow Condensed"}
+.match-count small{font-size:7px;letter-spacing:1px;font-weight:800}
+.fixture-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:17px}
+.fixture-tabs button{background:#11140f;border:1px solid #ffffff20;color:#aaa;padding:10px 13px;font-size:8px;font-weight:900;letter-spacing:1px}
+.fixture-tabs button.active{border-color:var(--gold);color:var(--gold);background:#dfc07812}
+.fixture-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fixture-card{padding:17px 18px;background:linear-gradient(145deg,#191c15,#0e110d);border:1px solid #ffffff1c;min-width:0}
+.fixture-card.fixture-live{border-color:#d65e4d88;box-shadow:inset 3px 0 #d65e4d}
+.fixture-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#999;font-size:8px;font-weight:700}
+.fixture-status{padding:5px 7px;border:1px solid #ffffff24;color:#aaa;font-size:7px;font-weight:900;letter-spacing:1px}
+.status-live{color:#ff9b88;border-color:#d65e4d77;background:#d65e4d16}
+.status-completed{color:#a8d49a;border-color:#8ba97855}
+.status-postponed,.status-cancelled{color:#d7b28a;border-color:#c49a5c55}
+.fixture-match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:20px 0 14px}
+.fixture-match b{font:800 19px/1.1 "Barlow Condensed";overflow-wrap:anywhere}
+.fixture-match b:last-child{text-align:right}
+.fixture-match strong{font:800 17px "Barlow Condensed";color:var(--gold);white-space:nowrap}
+.fixture-venue{font-size:9px;color:#aaa}
+.fixture-notes{border-top:1px solid #ffffff14;padding-top:9px;margin:10px 0 0;color:#999;font-size:9px;line-height:1.6}
+.fixture-empty{padding:28px 16px;border:1px dashed #ffffff28;text-align:center;color:#999;font-size:11px;line-height:1.7}
+.admin-panel{width:min(100%,680px)}
+.admin-fixture-list{max-height:31vh;overflow:auto;border-top:1px solid #ffffff18;margin:0 0 12px}
+.admin-list-heading{display:flex;justify-content:space-between;padding:12px 0;color:#dfc078;font-size:9px;letter-spacing:1px}
+.admin-list-heading small{color:#999}
+.admin-fixture-row{display:flex;align-items:center;gap:7px;padding:10px 0;border-bottom:1px solid #ffffff14}
+.admin-fixture-row>span{flex:1;min-width:0}
+.admin-fixture-row b,.admin-fixture-row small{display:block}
+.admin-fixture-row b{font-size:10px;overflow-wrap:anywhere}
+.admin-fixture-row b i{color:var(--gold);font-style:normal}
+.admin-fixture-row small{font-size:8px;color:#999;margin-top:4px}
+.admin-fixture-row button{background:transparent;border:1px solid #dfc07855;color:#dfc078;padding:7px;font-size:8px;font-weight:800}
+.admin-fixture-row button:last-child{border-color:#b9685a55;color:#d58c7e}
+.fixture-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fixture-form input[type="datetime-local"]{color-scheme:dark}
+.fixture-form h3{font:800 17px "Barlow Condensed";letter-spacing:1px;color:var(--gold)}
+@media(max-width:700px){
+ .access-actions{gap:5px}.rep-access{padding:7px 7px;font-size:7px;letter-spacing:.5px}
+ .status{gap:8px}.fixture-grid{grid-template-columns:1fr}
+ .match-centre{padding:32px 0 40px}.fixture-match b{font-size:17px}
+}
+@media(max-width:420px){
+ .status>i,.status>span,.status>strong{display:none}
+ .access-actions{flex-direction:column;align-items:stretch}
+ .access-actions button{font-size:6px;padding:6px 5px}
+ .fixture-form-grid{grid-template-columns:1fr;gap:0}
+ .fixture-meta{font-size:7px}.fixture-card{padding:14px}
+}

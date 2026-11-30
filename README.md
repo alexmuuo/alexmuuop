@@ -34,7 +34,7 @@ Never commit real passwords, database credentials or signing secrets.
 
 ## Database setup
 
-Run `database/schema.sql` in the Neon SQL Editor. It is safe to re-run. It migrates existing Year 4 squad and audit rows to Year 4 & 5 without deleting them, and creates the fixtures table.
+Run `database/schema.sql` in the Neon SQL Editor. It is safe to re-run. It migrates existing Year 4 squad and audit rows to Year 4 & 5 without deleting them, creates the fixtures and admin tables, and seeds the initial admin only if that username does not already exist. Re-running the schema will not reset a changed admin password.
 
 ## Representative accounts
 
@@ -47,8 +47,8 @@ Representative passwords use the corresponding `REP_YEARn_PASSWORD` environment 
 
 ## Tournament admin
 
-- Username: `tournamentadmin` unless `TOURNAMENT_ADMIN_USERNAME` is set.
-- Password: the private password hash stored in the `tournament_admins` table; no admin password is committed to GitHub.
+- Username: `tournamentadmin`.
+- Password: the one-time initial password supplied to the project owner; the database stores only a salted PBKDF2 hash.
 - The Tournament Admin button is beside Class Rep Login.
 - Admin sessions expire after eight hours.
 

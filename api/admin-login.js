@@ -1,5 +1,19 @@
+import crypto from "node:crypto";
 import { getPool, sendJson } from "../server/db.js";
 import { createAdminToken, requireAdminConfiguration } from "../server/admin-auth.js";
+
+function verifyPassword(password, encoded) {
+  const [algorithm, iterationsText, saltText, hashText] = String(encoded || "").split("$");
+  const iterations = Number(iterationsText);
+  if (algorithm !== "pbkdf2_sha256" || !Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000 || !saltText || !hashText) return false;
+  try {
+    const expected = Buffer.from(hashText, "base64url");
+    const actual = crypto.pbkdf2Sync(password, Buffer.from(saltText, "base64url"), iterations, expected.length, "sha256");
+    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  } catch {
+    return false;
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -14,13 +28,10 @@ export default async function handler(req, res) {
   }
   try {
     const result = await getPool().query(
-      `SELECT username FROM public.tournament_admins
-       WHERE username = $1 AND is_active = true
-         AND password_hash = crypt($2, password_hash)
-       LIMIT 1`,
-      [username, password]
+      "SELECT username, password_hash FROM public.tournament_admins WHERE username = $1 AND is_active = true LIMIT 1",
+      [username]
     );
-    if (!result.rowCount) {
+    if (!result.rowCount || !verifyPassword(password, result.rows[0].password_hash)) {
       return sendJson(res, 401, { error: "Incorrect tournament admin username or password." });
     }
     return sendJson(res, 200, {

@@ -1,5 +1,5 @@
 import { getPool, sendJson } from "../server/db.js";
-import { authenticateAdmin, requireAdminConfiguration } from "../server/admin-auth.js";
+import { authenticateAdmin } from "../server/admin-auth.js";
 
 const STATUSES = ["upcoming", "live", "completed", "postponed", "cancelled"];
 const TEAMS = ["Year 1", "Year 2", "Year 3", "Year 4 & 5"];
@@ -34,10 +34,12 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET, POST, PATCH, DELETE");
     return sendJson(res, 405, { error: "Method not allowed." });
   }
+
   if (req.method !== "GET") {
-    if (!requireAdminConfiguration(res)) return;
-    if (!authenticateAdmin(req)) return sendJson(res, 401, { error: "Sign in as tournament admin to manage fixtures." });
+    const admin = await authenticateAdmin(req);
+    if (!admin) return sendJson(res, 401, { error: "Sign in as tournament admin to manage fixtures." });
   }
+
   try {
     const pool = getPool();
     if (req.method === "GET") {

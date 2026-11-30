@@ -45,7 +45,7 @@ function authenticate(req) {
     if (
       !validYear(payload.year) ||
       typeof payload.username !== "string" ||
-      payload.username !== "class rep yr" + payload.year.slice(-1) ||
+      payload.username !== (payload.year === "Year 4 & 5" ? "class rep yr4&5" : "class rep yr" + payload.year.slice(-1)) ||
       !Number.isFinite(payload.exp) ||
       payload.exp <= Date.now()
     ) return null;

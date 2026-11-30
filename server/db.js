@@ -33,7 +33,7 @@ export function sendJson(res, status, payload) {
 }
 
 export const validYear = (value) =>
-  ["Year 1", "Year 2", "Year 3", "Year 4"].includes(value);
+  ["Year 1", "Year 2", "Year 3", "Year 4 & 5"].includes(value);
 
 /**
  * Representative credentials:
@@ -52,7 +52,7 @@ export const validYear = (value) =>
 export function getRepSigningKey(year) {
   if (!validYear(year)) return "";
 
-  const number = year.slice(-1);
+  const number = year === "Year 4 & 5" ? "4" : year.slice(-1);
   const candidates = [
     "REP_YEAR" + number + "_PASSWORD",
     "REP_YEAR_" + number + "_PASSWORD",

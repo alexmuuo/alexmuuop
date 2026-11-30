@@ -12,11 +12,10 @@ const b64 = value => Buffer.from(value).toString("base64url");
 
 function sign(payload) {
   const body = b64(JSON.stringify(payload));
-  const signature = crypto
+  return body + "." + crypto
     .createHmac("sha256", process.env.REP_AUTH_SECRET)
     .update(body)
     .digest("base64url");
-  return body + "." + signature;
 }
 
 function safeEqual(a, b) {
@@ -32,32 +31,39 @@ export default async function handler(req, res) {
   }
 
   const year = String(req.body?.academicYear || "");
-  const username = String(req.body?.username || "");
-  const password = String(req.body?.password || "");
-
   if (!validYear(year)) {
-    return sendJson(res, 400, { error: "Choose a valid academic year." });
+    return sendJson(res, 400, { error: "Choose a valid year." });
   }
 
-  // Each representative only depends on their own year's password.
-  // A missing password for another year must not block this account.
-  const passwordKey = "REP_YEAR" + year.slice(-1) + "_PASSWORD";
-  const secret = process.env.REP_AUTH_SECRET;
-  const expectedPassword = process.env[passwordKey];
-
-  const missing = [];
-  if (!secret || !String(secret).trim()) missing.push("REP_AUTH_SECRET");
-  if (!expectedPassword || !String(expectedPassword).trim()) missing.push(passwordKey);
-
-  if (missing.length) {
+  // Only the selected year's password is required for this login.
+  // A missing password for another year must not block this representative.
+  if (!process.env.REP_AUTH_SECRET || !String(process.env.REP_AUTH_SECRET).trim()) {
     return sendJson(res, 503, {
-      error: "Representative sign-in is not configured for " + year + ".",
-      missing,
+      error: "Representative sign-in is not configured: REP_AUTH_SECRET is missing.",
+      missing: ["REP_AUTH_SECRET"],
     });
   }
 
-  if (!safeEqual(username, USERNAMES[year]) || !safeEqual(password, expectedPassword)) {
-    return sendJson(res, 401, { error: "Incorrect representative username or password." });
+  const yearNumber = year.slice(-1);
+  const passwordKey = "REP_YEAR" + yearNumber + "_PASSWORD";
+  const expectedPassword = process.env[passwordKey] || "";
+
+  if (!String(expectedPassword).trim()) {
+    return sendJson(res, 503, {
+      error: "Representative sign-in is not configured for " + year + ".",
+      missing: [passwordKey],
+    });
+  }
+
+  const username = String(req.body?.username || "");
+  const password = String(req.body?.password || "");
+  if (
+    !safeEqual(username, USERNAMES[year]) ||
+    !safeEqual(password, expectedPassword)
+  ) {
+    return sendJson(res, 401, {
+      error: "Incorrect representative username or password.",
+    });
   }
 
   const token = sign({

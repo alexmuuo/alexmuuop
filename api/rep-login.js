@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { sendJson, validYear } from "../server/db.js";
+import { sendJson, validYear, getRepSigningKey } from "../server/db.js";
 
 const USERNAMES = {
   "Year 1": "class rep yr1",
@@ -10,10 +10,10 @@ const USERNAMES = {
 
 const b64 = value => Buffer.from(value).toString("base64url");
 
-function sign(payload) {
+function sign(payload, signingKey) {
   const body = b64(JSON.stringify(payload));
   return body + "." + crypto
-    .createHmac("sha256", process.env.REP_AUTH_SECRET)
+    .createHmac("sha256", signingKey)
     .update(body)
     .digest("base64url");
 }
@@ -37,16 +37,9 @@ export default async function handler(req, res) {
 
   // Only the selected year's password is required for this login.
   // A missing password for another year must not block this representative.
-  if (!process.env.REP_AUTH_SECRET || !String(process.env.REP_AUTH_SECRET).trim()) {
-    return sendJson(res, 503, {
-      error: "Representative sign-in is not configured: REP_AUTH_SECRET is missing.",
-      missing: ["REP_AUTH_SECRET"],
-    });
-  }
-
   const yearNumber = year.slice(-1);
   const passwordKey = "REP_YEAR" + yearNumber + "_PASSWORD";
-  const expectedPassword = process.env[passwordKey] || "";
+  const expectedPassword = getRepSigningKey(year);
 
   if (!String(expectedPassword).trim()) {
     return sendJson(res, 503, {
@@ -70,7 +63,7 @@ export default async function handler(req, res) {
     year,
     username,
     exp: Date.now() + 8 * 60 * 60 * 1000,
-  });
+  }, expectedPassword);
 
   return sendJson(res, 200, {
     token,

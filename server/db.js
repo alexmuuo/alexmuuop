@@ -43,7 +43,7 @@ export const validYear = (value) =>
  * Year 1 -> GoldenBoot1!
  * Year 2 -> GoldenBoot2!
  * Year 3 -> GoldenBoot3!
- * Year 4 -> GoldenBoot4!
+ * Year 4 & 5 -> GoldenBoot4!
  *
  * NOTE: this fallback is intentionally convenient, not secret. Anyone with
  * access to this public source can discover it. Use environment variables

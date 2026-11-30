@@ -12,15 +12,10 @@ export default async function handler(req, res) {
     const key = "REP_YEAR" + year.slice(-1) + "_PASSWORD";
     return Boolean(process.env[key] && String(process.env[key]).trim());
   });
-  const signingSecretConfigured = Boolean(
-    process.env.REP_AUTH_SECRET && String(process.env.REP_AUTH_SECRET).trim()
-  );
-
   const representativeAccess = {
-    signingSecretConfigured,
     configuredYears,
     missingYears: YEARS.filter((year) => !configuredYears.includes(year)),
-    ready: signingSecretConfigured && configuredYears.length === YEARS.length,
+    ready: configuredYears.length === YEARS.length,
   };
 
   try {

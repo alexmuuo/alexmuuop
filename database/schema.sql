@@ -92,4 +92,9 @@ create table if not exists public.tournament_admins (
 revoke all on public.squad_players from public;
 revoke all on public.squad_rep_audit from public;
 revoke all on public.tournament_fixtures from public;
+
+-- One-time initial tournament admin account. ON CONFLICT preserves later password changes.
+insert into public.tournament_admins (username,password_hash,is_active)
+values ('tournamentadmin','pbkdf2_sha256$310000$3KT689VnHnLGwlepRRAfhw$0vnR14jl7rjKzl3YwuATNBA2SoQEHTT81FTM70aIxdk',true)
+on conflict (username) do nothing;
 revoke all on public.tournament_admins from public;

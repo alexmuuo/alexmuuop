@@ -35,16 +35,33 @@ export function sendJson(res, status, payload) {
 export const validYear = (value) =>
   ["Year 1", "Year 2", "Year 3", "Year 4"].includes(value);
 
-// Keep these references explicit so the deployment bundler can reliably
-// include each configured Vercel environment variable in the server function.
-const REPRESENTATIVE_PASSWORDS = Object.freeze({
-  "Year 1": process.env.REP_YEAR1_PASSWORD,
-  "Year 2": process.env.REP_YEAR2_PASSWORD,
-  "Year 3": process.env.REP_YEAR3_PASSWORD,
-  "Year 4": process.env.REP_YEAR4_PASSWORD,
-});
-
+/**
+ * Resolve the selected representative password at request time.
+ *
+ * Do not cache environment variables at module initialization: Vercel's
+ * serverless runtime may reuse bundled modules across invocations. Support
+ * both the canonical names and common year-separated variants so an existing
+ * Vercel environment-variable naming convention does not lock out reps.
+ */
 export function getRepSigningKey(year) {
   if (!validYear(year)) return "";
-  return String(REPRESENTATIVE_PASSWORDS[year] ?? "");
+
+  const number = year.slice(-1);
+  const candidates = [
+    "REP_YEAR" + number + "_PASSWORD",
+    "REP_YEAR_" + number + "_PASSWORD",
+    "YEAR" + number + "_REP_PASSWORD",
+    "YEAR_" + number + "_REP_PASSWORD",
+    "CLASS_REP_YEAR" + number + "_PASSWORD",
+    "CLASS_REP_YEAR_" + number + "_PASSWORD",
+    "YEAR" + number + "_PASSWORD",
+    "YEAR_" + number + "_PASSWORD",
+  ];
+
+  for (const name of candidates) {
+    const value = process.env[name];
+    if (typeof value === "string" && value.length > 0) return value;
+  }
+
+  return "";
 }

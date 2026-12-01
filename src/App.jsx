@@ -11,8 +11,8 @@ const FORMATIONS=["4-3-3","4-4-2","4-2-3-1","4-1-4-1","3-5-2","3-4-3","5-3-2","5
 const EMPTY={playerName:"",positionSlot:"GK",positionLabel:"Goalkeeper",isSubstitute:false};
 const ROLE_GROUPS={GK:"goalkeeper",LB:"defender",LWB:"defender",LCB:"defender",CB:"defender",RCB:"defender",RWB:"defender",RB:"defender",LDM:"midfielder",CDM:"midfielder",LM:"midfielder",LCM:"midfielder",CM:"midfielder",RCM:"midfielder",RM:"midfielder",RDM:"midfielder",CAM:"midfielder",LAM:"midfielder",RAM:"midfielder",LW:"forward",LWF:"forward",SS:"forward",CF:"forward",ST:"forward",RW:"forward",RWF:"forward"};
 const ROLE_SUGGESTIONS={
- GK:["GK"],LB:["LB","LWB","LCB"],CB:["CB","LCB","RCB"],RB:["RB","RWB","RCB"],LWB:["LWB","LB","LW"],RWB:["RWB","RB","RW"],
- LDM:["LDM","CDM","CM"],CDM:["CDM","LDM","RDM","CM"],RDM:["RDM","CDM","CM"],LM:["LM","LW","LWB"],LCM:["LCM","CM","CDM","CAM"],CM:["CM","LCM","RCM","CDM"],RCM:["RCM","CM","CDM","CAM"],RM:["RM","RW","RWB"],
+ GK:["GK"],LB:["LB","LWB","LCB","RB"],LCB:["LCB","CB","RCB","LB"],RCB:["RCB","CB","LCB","RB"],CB:["CB","LCB","RCB"],RB:["RB","RWB","RCB","LB"],LWB:["LWB","LB","LCB","LW"],RWB:["RWB","RB","RCB","RW"],
+ LDM:["LDM","CDM","CM","LCM"],CDM:["CDM","LDM","RDM","CM"],RDM:["RDM","CDM","CM","RCM"],LM:["LM","LW","LWB","LCM"],LCM:["LCM","CM","CDM","CAM","LM"],CM:["CM","LCM","RCM","CDM"],RCM:["RCM","CM","CDM","CAM","RM"],RM:["RM","RW","RWB","RCM"],
  CAM:["CAM","SS","CF","CM"],LAM:["LAM","LW","SS","CAM"],RAM:["RAM","RW","SS","CAM"],LW:["LW","LWF","LAM","SS"],RW:["RW","RWF","RAM","SS"],SS:["SS","CAM","CF","LW","RW"],CF:["CF","SS","ST","CAM"],ST:["ST","CF","SS"]
 };
 function formationSlots(formation){
@@ -23,7 +23,7 @@ function formationSlots(formation){
   let names;
   if(lineIndex===0) names=count===3?["LCB","CB","RCB"]:count===5?["LWB","LCB","CB","RCB","RWB"]:count===4?["LB","LCB","RCB","RB"]:Array.from({length:count},()=>"CB");
   else if(lineIndex===1) names=count===1?["CDM"]:count===2?["LDM","RDM"]:count===3?["LCM","CDM","RCM"]:count===4?["LM","LCM","RCM","RM"]:count===5?["LM","LCM","CM","RCM","RM"]:Array.from({length:count},()=>"CM");
-  else if(lineIndex===2 && counts.length===4) names=count===1?["ST"]:count===2?["LAM","RAM"]:count===3?["LW","CAM","RW"]:Array.from({length:count},()=>"CAM");
+  else if(lineIndex===2 && counts.length===4) names=count===1?["ST"]:count===2?["LAM","RAM"]:count===3?["LW","CAM","RW"]:count===4?["LM","LCM","RCM","RM"]:Array.from({length:count},()=>"CAM");
   else names=count===1?["ST"]:count===2?(counts.length===3?["ST","ST"]:["SS","CF"]):count===3?["LW","ST","RW"]:Array.from({length:count},()=>"ST");
   names.forEach((slot,i)=>slots.push({slot,group:ROLE_GROUPS[slot]||"forward",x:count===1?50:12+(76*i/(count-1)),y:lineY[lineIndex]??16,label:slot}));
  });
@@ -34,19 +34,19 @@ function assignFormationPlayers(players,formation){
  const slots=formationSlots(formation),available=players.filter(p=>!p.is_substitute),used=new Set();
  return slots.map(slot=>{
   const candidates=available.filter(p=>!used.has(p.id)).sort((a,b)=>{
-   const score=p=>p.position_slot===slot.slot?0:playerGroup(p)===slot.group?1:2;
+   const accepted=ROLE_SUGGESTIONS[slot.slot]||[slot.slot];\n   const score=p=>p.position_slot===slot.slot?0:accepted.includes(p.position_slot)?1:playerGroup(p)===slot.group?2:3;
    return score(a)-score(b);
   });
   const player=candidates[0]||null;
   if(player)used.add(player.id);
-  const mismatch=!!player&&playerGroup(player)!==slot.group;
+  const mismatch=!!player&&!(ROLE_SUGGESTIONS[slot.slot]||[slot.slot]).includes(player.position_slot);
   return {...slot,player,mismatch,suggestions:ROLE_SUGGESTIONS[slot.slot]||[slot.slot]};
  });
 }
 function Pitch({players,onView,formation="4-3-3"}){
  const assigned=useMemo(()=>assignFormationPlayers(players,formation),[players,formation]);
  return <div className="pitch-wrap"><div className="pitch" aria-label={formation+" football pitch"}><div className="half"/><div className="circle"/><div className="dot"/><div className="box-area top"/><div className="six top"/><div className="goal top"/><div className="box-area bottom"/><div className="six bottom"/><div className="goal bottom"/>
- {assigned.map(p=>{const player=p.player;return <button key={p.slot+"-"+p.x} type="button" disabled={!player} className={"marker "+(player?"taken":"open")+(p.mismatch?" position-mismatch":"")} style={{left:p.x+"%",top:p.y+"%"}} onClick={()=>player&&onView({...player,assignedPosition:p.slot,positionWarning:p.mismatch,suggestedPositions:p.suggestions})} aria-label={player?"View "+player.player_name+" at "+p.slot+(p.mismatch?", position mismatch":""):p.label+" — vacant"}><span className="shirt">{player?player.player_name.trim().split(/\s+/).slice(-1)[0].slice(0,9):"＋"}</span><small>{p.slot}</small>{player&&p.mismatch&&<b className="position-warning" title={"Unnatural position. Suggested: "+p.suggestions.join(", ")} aria-label="Position mismatch warning">⚠</b>}{player&&<em>{player.player_name}</em>}</button>;})}<div className="attack">ATTACK ↓</div></div><div className="legend"><span><i className="taken-dot"/> Squad member</span><span><i className="warning-dot"/> Out of natural role</span><b>{formation}</b></div></div>;
+ {assigned.map(p=>{const player=p.player;return <button key={p.slot+"-"+p.x} type="button" disabled={!player} className={"marker "+(player?"taken":"open")+(p.mismatch?" position-mismatch":"")} style={{left:p.x+"%",top:p.y+"%"}} onClick={()=>player&&onView({...player,assignedPosition:p.slot,positionWarning:p.mismatch,suggestedPositions:p.suggestions})} aria-label={player?"View "+player.player_name+" at "+p.slot+(p.mismatch?", position mismatch":""):p.label+" — vacant"}><span className="shirt">{player?player.player_name.trim().split(/\s+/).slice(-1)[0].slice(0,9):"＋"}</span><small>{p.slot}</small>{player&&p.mismatch&&<b className="position-warning" title={"Unnatural position. Suggested: "+p.suggestions.join(", ")} aria-label="Position mismatch warning">⚠</b>}{player&&<em>{player.player_name}</em>}</button>;})}<div className="attack">ATTACK ↓</div></div><div className="legend"><span><i className="open-dot"/> Vacant position</span><span><i className="taken-dot"/> Squad member</span><span><i className="warning-dot"/> Position mismatch</span><b>{formation}</b></div></div>;
 }
 function RepPanel({onClose,onChanged}){
  const [year,setYear]=useState("Year 1"),[password,setPassword]=useState(""),[showPassword,setShowPassword]=useState(false),[token,setToken]=useState(""),[players,setPlayers]=useState([]),[formation,setFormation]=useState("4-3-3"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[edit,setEdit]=useState(null),[form,setForm]=useState(EMPTY);

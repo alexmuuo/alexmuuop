@@ -18,14 +18,34 @@ const ROLE_SUGGESTIONS={
 function formationSlots(formation){
  const counts=String(formation||"4-3-3").split("-").map(Number);
  const slots=[{slot:"GK",group:"goalkeeper",x:50,y:89,label:"Goalkeeper"}];
- const lineY=counts.length===3?[67,43,16]:[67,49,29,13];
+ const lineY=counts.length===3?[69,45,17]:[69,53,32,14];
+ const lineXs=(count,lineIndex)=>{
+  if(count===1)return [50];
+  if(count===2)return lineIndex===counts.length-1?[43,57]:[39,61];
+  if(count===3)return lineIndex===0?[29,50,71]:lineIndex===counts.length-1?[22,50,78]:[27,50,73];
+  if(count===4)return lineIndex===0?[14,38,62,86]:[15,38,62,85];
+  if(count===5)return [9,29,50,71,91];
+  return Array.from({length:count},(_,i)=>12+(76*i/(count-1)));
+ };
  counts.forEach((count,lineIndex)=>{
   let names;
   if(lineIndex===0) names=count===3?["LCB","CB","RCB"]:count===5?["LWB","LCB","CB","RCB","RWB"]:count===4?["LB","LCB","RCB","RB"]:Array.from({length:count},()=>"CB");
   else if(lineIndex===1) names=count===1?["CDM"]:count===2?["LDM","RDM"]:count===3?["LCM","CDM","RCM"]:count===4?["LM","LCM","RCM","RM"]:count===5?["LM","LCM","CM","RCM","RM"]:Array.from({length:count},()=>"CM");
   else if(lineIndex===2 && counts.length===4) names=count===1?["ST"]:count===2?["LAM","RAM"]:count===3?["LW","CAM","RW"]:count===4?["LM","LCM","RCM","RM"]:Array.from({length:count},()=>"CAM");
   else names=count===1?["ST"]:count===2?(counts.length===3?["ST","ST"]:["SS","CF"]):count===3?["LW","ST","RW"]:Array.from({length:count},()=>"ST");
-  names.forEach((slot,i)=>slots.push({slot,group:ROLE_GROUPS[slot]||"forward",x:count===1?50:12+(76*i/(count-1)),y:lineY[lineIndex]??16,label:slot}));
+  const xs=lineXs(count,lineIndex);
+  names.forEach((slot,i)=>{
+   let y=lineY[lineIndex]??17;
+   if(lineIndex===0 && ["LCB","CB","RCB"].includes(slot)) y=slot==="CB"?72:69;
+   if(lineIndex===1 && ["LCM","RCM"].includes(slot)) y=42;
+   if(lineIndex===1 && ["CDM","LDM","RDM"].includes(slot)) y=50;
+   if(lineIndex===1 && ["LM","RM"].includes(slot)) y=49;
+   if(lineIndex===2 && ["LW","RW"].includes(slot)) y=19;
+   if(lineIndex===2 && ["CAM","LAM","RAM"].includes(slot)) y=28;
+   if(lineIndex===counts.length-1 && ["ST","CF","SS"].includes(slot)) y=slot==="ST"?11:15;
+   if(["LB","RB","LWB","RWB"].includes(slot)) y=slot==="LWB"||slot==="RWB"?64:67;
+   slots.push({slot,group:ROLE_GROUPS[slot]||"forward",x:xs[i],y,label:slot});
+  });
  });
  return slots;
 }
@@ -47,7 +67,7 @@ function assignFormationPlayers(players,formation){
 function Pitch({players,onView,formation="4-3-3"}){
  const assigned=useMemo(()=>assignFormationPlayers(players,formation),[players,formation]);
  return <div className="pitch-wrap"><div className="pitch" aria-label={formation+" football pitch"}><div className="half"/><div className="circle"/><div className="dot"/><div className="box-area top"/><div className="six top"/><div className="goal top"/><div className="box-area bottom"/><div className="six bottom"/><div className="goal bottom"/>
- {assigned.map(p=>{const player=p.player;return <button key={p.slot+"-"+p.x} type="button" disabled={!player} className={"marker "+(player?"taken":"open")+(p.mismatch?" position-mismatch":"")} style={{left:p.x+"%",top:p.y+"%"}} onClick={()=>player&&onView({...player,assignedPosition:p.slot,positionWarning:p.mismatch,suggestedPositions:p.suggestions})} aria-label={player?"View "+player.player_name+" at "+p.slot+(p.mismatch?", position mismatch":""):p.label+" — vacant"}><span className="shirt">{player?player.player_name.trim().split(/\s+/).slice(-1)[0].slice(0,9):"＋"}</span><small>{p.slot}</small>{player&&p.mismatch&&<b className="position-warning" title={"Unnatural position. Suggested: "+p.suggestions.join(", ")} aria-label="Position mismatch warning">⚠</b>}{player&&<em>{player.player_name}</em>}</button>;})}<div className="attack">ATTACK ↓</div></div><div className="legend"><span><i className="open-dot"/> Vacant position</span><span><i className="taken-dot"/> Squad member</span><span><i className="warning-dot"/> Position mismatch</span><b>{formation}</b></div></div>;
+ {assigned.map(p=>{const player=p.player;return <button key={p.slot+"-"+p.x} type="button" disabled={!player} className={"marker "+(player?"taken":"open")+(p.mismatch?" position-mismatch":"")} style={{left:p.x+"%",top:p.y+"%"}} onClick={()=>player&&onView({...player,assignedPosition:p.slot,positionWarning:p.mismatch,suggestedPositions:p.suggestions})} aria-label={player?"View "+player.player_name+" at "+p.slot+(p.mismatch?", position mismatch":""):p.label+" — vacant"}><span className="shirt">{player?player.player_name.trim().split(/\s+/).slice(-1)[0].slice(0,9):"＋"}</span><small>{p.slot}</small>{player&&p.mismatch&&<b className="position-warning" title={"Unnatural position. Suggested: "+p.suggestions.join(", ")} aria-label="Position mismatch warning">⚠</b>}{player&&<em>{player.player_name}</em>}</button>;})}<div className="attack">ATTACK ↑</div></div><div className="legend"><span><i className="open-dot"/> Vacant position</span><span><i className="taken-dot"/> Squad member</span><span><i className="warning-dot"/> Position mismatch</span><b>{formation}</b></div></div>;
 }
 function RepPanel({onClose,onChanged}){
  const [year,setYear]=useState("Year 1"),[password,setPassword]=useState(""),[showPassword,setShowPassword]=useState(false),[token,setToken]=useState(""),[players,setPlayers]=useState([]),[formation,setFormation]=useState("4-3-3"),[error,setError]=useState(""),[busy,setBusy]=useState(false),[edit,setEdit]=useState(null),[form,setForm]=useState(EMPTY);

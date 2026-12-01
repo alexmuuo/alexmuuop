@@ -98,3 +98,13 @@ insert into public.tournament_admins (username,password_hash,is_active)
 values ('tournamentadmin','pbkdf2_sha256$310000$8yxIP2U4txJTcdEYWKo08Q$u4rie1lBtnby9r0GVfH8eNGC7WtyTBJ7ao2X1KLxPnc',true)
 on conflict (username) do nothing;
 revoke all on public.tournament_admins from public;
+
+
+-- Per-year representative-selected tactical formation.
+create table if not exists public.squad_team_settings (
+ academic_year text primary key check (academic_year in ('Year 1','Year 2','Year 3','Year 4 & 5')),
+ formation text not null default '4-3-3' check (formation in ('4-3-3','4-4-2','4-2-3-1','4-1-4-1','3-5-2','3-4-3','5-3-2','5-4-1','4-3-2-1','4-5-1')),
+ updated_at timestamptz not null default now()
+);
+insert into public.squad_team_settings (academic_year, formation) values ('Year 1','4-3-3'),('Year 2','4-3-3'),('Year 3','4-3-3'),('Year 4 & 5','4-3-3') on conflict (academic_year) do nothing;
+revoke all on public.squad_team_settings from public;

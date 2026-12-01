@@ -15,6 +15,7 @@ const STARTING_POSITIONS = {
   RW: "Right wing",
 };
 const SUBSTITUTE_ROLES = ["Goalkeeper", "Defender", "Midfielder", "Forward"];
+const FORMATIONS = ["4-3-3","4-4-2","4-2-3-1","4-1-4-1","3-5-2","3-4-3","5-3-2","5-4-1","4-3-2-1","4-5-1"];
 
 function authenticate(req) {
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -95,8 +96,16 @@ export default async function handler(req, res) {
       );
       return sendJson(res, 200, {
         players: result.rows,
+        formation: (await pool.query("SELECT formation FROM public.squad_team_settings WHERE academic_year = $1", [representative.year])).rows[0]?.formation || "4-3-3",
         academicYear: representative.year,
       });
+    }
+
+    if (req.method === "PATCH" && req.body?.action === "set_formation") {
+      const formation = String(req.body.formation || "");
+      if (!FORMATIONS.includes(formation)) return sendJson(res, 400, { error: "Choose one of the available formations." });
+      await pool.query("INSERT INTO public.squad_team_settings (academic_year, formation, updated_at) VALUES ($1, $2, now()) ON CONFLICT (academic_year) DO UPDATE SET formation = EXCLUDED.formation, updated_at = now()", [representative.year, formation]);
+      return sendJson(res, 200, { success: true, formation });
     }
 
     const playerId = String(req.body?.playerId || "");

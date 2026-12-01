@@ -34,7 +34,8 @@ function assignFormationPlayers(players,formation){
  const slots=formationSlots(formation),available=players.filter(p=>!p.is_substitute),used=new Set();
  return slots.map(slot=>{
   const candidates=available.filter(p=>!used.has(p.id)).sort((a,b)=>{
-   const accepted=ROLE_SUGGESTIONS[slot.slot]||[slot.slot];\n   const score=p=>p.position_slot===slot.slot?0:accepted.includes(p.position_slot)?1:playerGroup(p)===slot.group?2:3;
+   const accepted=ROLE_SUGGESTIONS[slot.slot]||[slot.slot];
+   const score=p=>p.position_slot===slot.slot?0:accepted.includes(p.position_slot)?1:playerGroup(p)===slot.group?2:3;
    return score(a)-score(b);
   });
   const player=candidates[0]||null;

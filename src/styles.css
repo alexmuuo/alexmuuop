@@ -167,3 +167,14 @@ nav button.active{background:linear-gradient(145deg,#dfc07824,#dfc0780b);box-sha
 .player-position-advice p{margin:8px 0;color:#e7b56a;font-size:10px;line-height:1.5}
 .player-position-advice small{color:#dfc078;line-height:1.7}
 @media(max-width:650px){.position-warning{width:15px;height:15px;font-size:10px;top:-7px;right:-7px}}
+
+
+/* Subtle seasonal touch — keep the original PHASAKU identity intact */
+.holiday-trim{height:13px;display:flex;align-items:center;justify-content:center;gap:15px;position:relative;opacity:.9}
+.holiday-trim:before{content:"";position:absolute;left:3%;right:3%;top:6px;height:1px;background:linear-gradient(90deg,transparent,#6e8b61 12%,#9c8150 50%,#6e8b61 88%,transparent);opacity:.65}
+.holiday-trim span{position:relative;z-index:1;color:#d8c18a;font-size:9px;line-height:1;background:#090a08;padding:0 3px}
+.holiday-trim i{position:relative;z-index:1;width:5px;height:5px;border-radius:50%;background:#9c554c;box-shadow:0 0 7px #9c554c55}
+.holiday-trim i:nth-of-type(2){background:#d6b45c;box-shadow:0 0 7px #d6b45c55}
+.holiday-greeting{display:flex;align-items:center;gap:9px;margin-top:16px;color:#d8c18a;font-size:9px;font-weight:800;letter-spacing:2.1px}
+.holiday-greeting span{color:#a8b99a;font-size:10px}
+@media(max-width:650px){.holiday-trim{height:11px;gap:10px}.holiday-greeting{margin-top:13px;font-size:8px;letter-spacing:1.7px}}
